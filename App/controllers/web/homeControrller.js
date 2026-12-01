@@ -1,7 +1,28 @@
 const { default: mongoose } = require("mongoose")
 const { categoryModel } = require("../../models/categoryModel")
 const { productModel } = require("../../models/productModel")
+const cloudinary = require("../../config/cloudinary")
+const { Readable } = require("stream")
 
+let UploadCloudinary=(filebuffer)=>{
+    return new Promise((resolve,reject)=>{
+        let upload_stream=cloudinary.uploader.upload_stream(
+            
+            {
+                folder:"product",
+                resource_type:"image"
+            },
+            (error,result)=>{
+                if(error){
+                    return reject(error)
+                }
+                resolve(result)
+            }
+          );
+                Readable.from(filebuffer)
+          .pipe(upload_stream)
+    })
+}
 let getProductid= async(req,res)=>{
 
     let {catId}=req.params
@@ -35,6 +56,8 @@ let getCategory= async(req,res)=>{
 }
 
    let getBestsellingproduct= async(req,res)=>{
+   
+
     
     let Sellingproduct=await productModel.find({productStatus:true,isSelling:true})
     

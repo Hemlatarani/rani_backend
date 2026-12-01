@@ -4,7 +4,32 @@ const { materialModel } = require("../../models/materialModel")
 const { productModel } = require("../../models/productModel")
 const { subsubcategoryModel } = require("../../models/subsubcategoryModel")
 let  slugify = require('slugify')
+const cloudinary = require("../../config/cloudinary")
+const { Readable } = require("stream")
 
+    
+    let UploadCloudinary = (filebuffer) => {
+    return new Promise((resolve, reject) => {
+
+        let upload_stream = cloudinary.uploader.upload_stream(
+            {
+                folder: "products",
+                resource_type: "image"
+            },
+            (error, result) => {
+
+                if (error) {
+                    return reject(error)
+                }
+
+                resolve(result)
+            }
+        )
+
+        Readable.from(filebuffer).pipe(upload_stream)
+    })
+}
+     
 
 
 
@@ -28,36 +53,53 @@ let productCreate = async (req, res) => {
     insertObj['slug'] = slugify(req.body.productName, { lower: true, strict: true })
 
     // console.log(req.files)
-    if (req.files) {
-        if (req.files.productImage) {
-            insertObj['productImage'] = req.files.productImage[0].filename
+    if (req.files?.productImage) {
+
+        let uploadResult= await UploadCloudinary(req.files.productImage[0].buffer
+)
+            insertObj.productImage = uploadResult.secure_url
+
+               }
+
+
+        if (req.files?.backImage) {
+        let uploadResult= await UploadCloudinary(req.files.productImage[0].buffer)
+
+        insertObj.backImage=uploadResult.secure_url;
+            
         }
 
 
-        if (req.files.backImage) {
-            insertObj['backImage'] = req.files.backImage[0].filename
+
+        if (req.files?.productGallery) {
+
+            let getGallery=await Promise.all(
+                req.files.productGallery.map(async(file)=>{
+                    let uploadResult=await UploadCloudinary(file.buffer)
+                    return uploadResult.secure_url
+                })
+            )
+            insertObj.productGallery=getGallery
+            
+        insertObj.productImage=uploadResult.secure_url;
+
+            // insertObj['galleryImages'] = req.files.galleryImages.map((v) => v.filename)
         }
+    
+
+    // if (req.files.productImage) {         // productimage  agar aa rha hai tab
+    //     insertObj["productImage"] = req.files.productImage[0].filename
+
+    // }
+    // if (req.files.backImage) {          //  backimage agar aa rha hai tab
+    //     insertObj["backImage"] = req.files.backImage[0].filename
 
 
+    // }
+    // if (req.files.galleryImage) {
+    //     insertObj["galleryImage"] = req.files.galleryImage.map((v) => v.filename)
 
-        if (req.files.productGallery) {
-            insertObj['galleryImages'] = req.files.galleryImages.map((v) => v.filename)
-        }
-    }
-
-    if (req.files.productImage) {         // productimage  agar aa rha hai tab
-        insertObj["productImage"] = req.files.productImage[0].filename
-
-    }
-    if (req.files.backImage) {          //  backimage agar aa rha hai tab
-        insertObj["backImage"] = req.files.backImage[0].filename
-
-
-    }
-    if (req.files.galleryImage) {
-        insertObj["galleryImage"] = req.files.galleryImage.map((v) => v.filename)
-
-    }
+    // }
     // console.log("final object", insertObj)
     try {
         let productCollection = await productModel(insertObj)

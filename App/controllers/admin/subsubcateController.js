@@ -3,7 +3,7 @@ const { subcategoryModel } = require("../../models/subcategoryModel")
 const { subsubcategoryModel } = require("../../models/subsubcategoryModel")
 let streamifier=require("streamifier")
 const cloudinary=require("../../config/cloudinary")
-let mongoose = require("mongoose")
+ let mongoose = require("mongoose")
 
 
 let UploadCloudinary=(filebuffer)=>{
@@ -78,9 +78,9 @@ let subsubcategoryCreate = async (req, res) => {
 
     let insertObj = { ...req.body };
 
-    console.log("CREATE API HIT hloooooooooooooooooooooooooooooooooooooooooooooooo");
-    console.log("BODY: bbdssssssssssssssssssssssssssssssssss", req.body);
-    console.log("FILE:kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", req.file);
+    // console.log("CREATE API HIT hloooooooooooooooooooooooooooooooooooooooooooooooo");
+    // console.log("BODY: bbdssssssssssssssssssssssssssssssssss", req.body);
+    // console.log("FILE:kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", req.file);
 
     try {
 

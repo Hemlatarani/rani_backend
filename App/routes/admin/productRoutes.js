@@ -3,21 +3,22 @@ const multer = require("multer")
 const { getParentcategory, subCategoryData, subsubCategoryData, getColors, materialdata, productCreate, productView, productdelete, pcsingleData, productUpdate, productstatusUpdate, productMultidelete, } = require("../../controllers/admin/productController")
 
 let productRoutes = express.Router()
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/product')
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + file.originalname)
-    }
-})
+// const storage = multer.diskStorage({
+//     destination: function (req, file, cb) {
+//         cb(null, 'uploads/product')
+//     },
+//     filename: function (req, file, cb) {
+//         cb(null, Date.now() + file.originalname)
+//     }
+// })
 
-const upload = multer({ storage: storage })
+const upload = multer({
+     storage:multer.memoryStorage() })
 productRoutes.post("/create", upload.fields([
     { name: 'productImage', maxCount: 1 },
     { name: 'backImage', maxCount: 1 },
     // { name: 'productGallery',maxCount:20 },
-    { name: 'galleryImage', maxCount: 20 },
+    { name: 'productGallery', maxCount: 20 },
 ]), productCreate)
 
 productRoutes.get("/parent-category", getParentcategory)
