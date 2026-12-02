@@ -14,7 +14,11 @@ let productRoutes = express.Router()
 
 const upload = multer({
      storage:multer.memoryStorage() })
-productRoutes.post("/create", upload.fields([
+productRoutes.post("/create",
+        (req, res, next) => {
+        console.log("PRODUCT CREATE ROUTE HIT helooooo hemlataaaaaaaaaaaaaaaaaaaaaaaaaaaUp");
+        next();
+    }, upload.fields([
     { name: 'productImage', maxCount: 1 },
     { name: 'backImage', maxCount: 1 },
     // { name: 'productGallery',maxCount:20 },

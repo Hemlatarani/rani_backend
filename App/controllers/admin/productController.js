@@ -34,118 +34,195 @@ const { Readable } = require("stream")
 
 
 
-let productCreate = async (req, res) => {
-    // console.log(req.body)
-    // console.log(req.files)
+// let productCreate = async (req, res) => {
+//     // console.log(req.body)
+//     // console.log(req.files)
 
 
-    let insertObj = { ...req.body }
-    let obj;
-    insertObj.isSelling = insertObj.isSelling === "true";
-    insertObj.topRated = insertObj.topRated === "true";
-    insertObj.isUpsell = insertObj.isUpsell === "true";
+//     let insertObj = { ...req.body }
+//     let obj;
+//     insertObj.isSelling = insertObj.isSelling === "true";
+//     insertObj.topRated = insertObj.topRated === "true";
+//     insertObj.isUpsell = insertObj.isUpsell === "true";
 
-    // optional: agar "Nothing Select" ho
-    if (!req.body.isSelling) delete insertObj.isSelling;
-    if (!req.body.topRated) delete insertObj.topRated;
-    if (!req.body.isUpsell) delete insertObj.isUpsell;
+//     // optional: agar "Nothing Select" ho
+//     if (!req.body.isSelling) delete insertObj.isSelling;
+//     if (!req.body.topRated) delete insertObj.topRated;
+//     if (!req.body.isUpsell) delete insertObj.isUpsell;
 
-    insertObj['slug'] = slugify(req.body.productName, { lower: true, strict: true })
+//     insertObj['slug'] = slugify(req.body.productName, { lower: true, strict: true })
 
-    // console.log(req.files)
-    if (req.files?.productImage) {
+//     // console.log(req.files)
+//     if (req.files?.productImage) {
 
-        let uploadResult= await UploadCloudinary(req.files.productImage[0].buffer
-)
-            insertObj.productImage = uploadResult.secure_url
+//         let uploadResult= await UploadCloudinary(req.files.productImage[0].buffer
+// )
+//             insertObj.productImage = uploadResult.secure_url
 
-               }
+//                }
 
 
-        if (req.files?.backImage) {
-        let uploadResult= await UploadCloudinary(req.files.productImage[0].buffer)
+//         if (req.files?.backImage) {
+//         let uploadResult= await UploadCloudinary(req.files.backImage[0].buffer)
 
-        insertObj.backImage=uploadResult.secure_url;
+//         insertObj.backImage=uploadResult.secure_url;
             
-        }
+//         }
 
 
 
-        if (req.files?.productGallery) {
+//         if (req.files?.productGallery) {
 
-            let getGallery=await Promise.all(
-                req.files.productGallery.map(async(file)=>{
-                    let uploadResult=await UploadCloudinary(file.buffer)
-                    return uploadResult.secure_url
-                })
-            )
-            insertObj.productGallery=getGallery
+//             let getGallery=await Promise.all(
+//                 req.files.productGallery.map(async(file)=>{
+//                     let uploadResult=await UploadCloudinary(file.buffer)
+//                     return uploadResult.secure_url
+//                 })
+//             )
+//             insertObj.productGallery=getGallery
             
-        insertObj.productImage=uploadResult.secure_url;
+//         // insertObj.productImage=uploadResult.secure_url;
 
-            // insertObj['galleryImages'] = req.files.galleryImages.map((v) => v.filename)
-        }
+//             // insertObj['galleryImages'] = req.files.galleryImages.map((v) => v.filename)
+//         }
     
 
-    // if (req.files.productImage) {         // productimage  agar aa rha hai tab
-    //     insertObj["productImage"] = req.files.productImage[0].filename
+//     // if (req.files.productImage) {         // productimage  agar aa rha hai tab
+//     //     insertObj["productImage"] = req.files.productImage[0].filename
 
-    // }
-    // if (req.files.backImage) {          //  backimage agar aa rha hai tab
-    //     insertObj["backImage"] = req.files.backImage[0].filename
+//     // }
+//     // if (req.files.backImage) {          //  backimage agar aa rha hai tab
+//     //     insertObj["backImage"] = req.files.backImage[0].filename
 
 
-    // }
-    // if (req.files.galleryImage) {
-    //     insertObj["galleryImage"] = req.files.galleryImage.map((v) => v.filename)
+//     // }
+//     // if (req.files.galleryImage) {
+//     //     insertObj["galleryImage"] = req.files.galleryImage.map((v) => v.filename)
 
-    // }
-    // console.log("final object", insertObj)
+//     // }
+//     // console.log("final object", insertObj)
+//     try {
+//         let productCollection = await productModel(insertObj)
+//         let productRes = await productCollection.save()
+//         // data insert save and insert dono se hoga
+//         // console.log(productRes)
+//         obj = {
+//             status: 1,
+//             msg: "product added",
+//             productRes
+//         }
+//         return res.send(obj)
+//     }
+//     catch (err) {
+//         console.log(err);
+//         obj = {
+//             status: 1,
+//             msg: "server error",
+//             err
+
+//         }
+//         return res.send(obj)
+
+//     }
+//     // catch (err) {
+//     //     console.log(err)
+//     //     let errorMessage
+//     //     if (err.code == 11000) {
+//     //         errorMessage = "product already exists";
+//     //     }
+//     //     if (err.errors) {
+//     //         if (err.errors.productName) {
+//     //             errorMessage = err.errors.productName.message;
+//     //         }
+//     //     }
+
+//     //     obj = {
+//     //         status: 0,
+//     //         msg: "product not added",
+//     //         errorMessage
+//     //     }
+//     //     res.send(obj)
+//     // }
+//     // res.send(req.body)
+
+// }
+let productCreate = async (req, res) => {
+
     try {
-        let productCollection = await productModel(insertObj)
-        let productRes = await productCollection.save()
-        // data insert save and insert dono se hoga
-        // console.log(productRes)
-        obj = {
-            status: 1,
-            msg: "product added",
-            productRes
+
+        let insertObj = { ...req.body };
+
+        // Boolean values convert
+        insertObj.isSelling = insertObj.isSelling === "true";
+        insertObj.topRated = insertObj.topRated === "true";
+        insertObj.isUpsell = insertObj.isUpsell === "true";
+
+        // Slug create
+        insertObj.slug = slugify(req.body.productName, {
+            lower: true,
+            strict: true
+        });
+
+        // Main Product Image Upload
+        if (req.files?.productImage) {
+
+            let uploadResult = await UploadCloudinary(
+                req.files.productImage[0].buffer
+            );
+
+            insertObj.productImage = uploadResult.secure_url;
         }
-        return res.send(obj)
+
+        // Back Image Upload
+        if (req.files?.backImage) {
+
+            let uploadResult = await UploadCloudinary(
+                req.files.backImage[0].buffer
+            );
+
+            insertObj.backImage = uploadResult.secure_url;
+        }
+
+        // Gallery Images Upload
+        if (req.files?.productGallery) {
+
+            let getGallery = await Promise.all(
+                req.files.productGallery.map(async (file) => {
+
+                    let uploadResult = await UploadCloudinary(file.buffer);
+
+                    return uploadResult.secure_url;
+
+                })
+            );
+
+            insertObj.productGallery = getGallery;
+        }
+
+        // Save Product in MongoDB
+        let productCollection = await productModel(insertObj);
+
+        let productRes = await productCollection.save();
+
+        return res.status(201).send({
+            status: 1,
+            msg: "Product added successfully",
+            productRes
+        });
+
     }
     catch (err) {
-        console.log(err);
-        obj = {
-            status: 1,
-            msg: "server error",
-            err
 
-        }
-        return res.send(obj)
+        console.log("PRODUCT CREATE ERROR:", err);
+
+        return res.status(500).send({
+            status: 0,
+            msg: "Product not added",
+            error: err.message
+        });
 
     }
-    // catch (err) {
-    //     console.log(err)
-    //     let errorMessage
-    //     if (err.code == 11000) {
-    //         errorMessage = "product already exists";
-    //     }
-    //     if (err.errors) {
-    //         if (err.errors.productName) {
-    //             errorMessage = err.errors.productName.message;
-    //         }
-    //     }
-
-    //     obj = {
-    //         status: 0,
-    //         msg: "product not added",
-    //         errorMessage
-    //     }
-    //     res.send(obj)
-    // }
-    // res.send(req.body)
-
-}
+};
 
 let productView = async (req, res) => {
     let skip = 0
