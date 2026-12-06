@@ -149,6 +149,9 @@ const { Readable } = require("stream")
 let productCreate = async (req, res) => {
 
     try {
+        console.log("hllowwwoweiriw")
+        console.log("hemlata",req.file)
+        console.log("hello",req.body)
 
         let insertObj = { ...req.body };
 
@@ -165,10 +168,14 @@ let productCreate = async (req, res) => {
 
         // Main Product Image Upload
         if (req.files?.productImage) {
+                console.log("MAIN IMAGE UPLOAD START");
+
 
             let uploadResult = await UploadCloudinary(
                 req.files.productImage[0].buffer
             );
+                console.log("MAIN IMAGE UPLOAD SUCCESS:", uploadResult.secure_url);
+
 
             insertObj.productImage = uploadResult.secure_url;
         }

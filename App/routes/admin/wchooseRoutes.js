@@ -4,18 +4,24 @@ const multer = require('multer')
 const { wchooseCreate, wchooseView, whydelete, whyUpdate, whyMultidelete, singleData, wsingleData, wstatusUpdate } = require("../../controllers/admin/wchooseController")
 let wchooseRoutes = express.Router()
 
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, "uploads/wchoose")
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + file.originalname)
+const upload = multer({
+    storage:multer.memoryStorage(),
+    limits:{
+        fileSize:5*1024*1024
     }
-})
-const upload = multer({ storage: storage })
+    }
+    
+    // destination: function (req, file, cb) {
+    //     cb(null, "uploads/wchoose")
+    // },
+    // filename: function (req, file, cb) {
+    //     cb(null, Date.now() + file.originalname)
+    // }
+)
+// const upload = multer({ storage: storage })
 
 
-wchooseRoutes.post("/create",upload.single('chooseImage'),wchooseCreate )
+wchooseRoutes.post("/create",upload.single('chooseImageNew'),wchooseCreate )
 wchooseRoutes.get("/view", wchooseView)
 wchooseRoutes.delete("/delete/:id",whydelete)
 wchooseRoutes.get("/edit-wchoose/:id",wsingleData)
