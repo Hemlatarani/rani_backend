@@ -2,6 +2,14 @@ const { productModel } = require("../../models/productModel")
 
 let productDetails = async (req, res) => {
     let { slug } = req.params
+        
+    let allProducts = await productModel.find({}, {
+    productName: 1,
+    slug: 1
+});
+
+console.log("ALL PRODUCTS:", allProducts);
+
     console.log("slug id define", slug)
     let cartProductdata = await productModel.findOne({ slug: slug })
     let obj = {
@@ -11,6 +19,8 @@ let productDetails = async (req, res) => {
 
 
     }
+        console.log("DATABASE PRODUCTS hello :", cartProductdata);
+
     res.send(obj)
 
 }

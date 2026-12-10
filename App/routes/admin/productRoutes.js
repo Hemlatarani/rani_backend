@@ -13,17 +13,18 @@ let productRoutes = express.Router()
 // })
 
 const upload = multer({
-     storage:multer.memoryStorage() })
+    storage: multer.memoryStorage()
+})
 productRoutes.post("/create",
-        (req, res, next) => {
-        console.log("PRODUCT CREATE ROUTE HIT helooooo hemlataaaaaaaaaaaaaaaaaaaaaaaaaaaUp");
+    (req, res, next) => {
+        console.log("PRODUCT CREATE ROUTE HIT helooo");
         next();
     }, upload.fields([
-    { name: 'productImage', maxCount: 1 },
-    { name: 'backImage', maxCount: 1 },
-    // { name: 'productGallery',maxCount:20 },
-    { name: 'productGallery', maxCount: 20 },
-]), productCreate)
+        { name: 'productImage', maxCount: 1 },
+        { name: 'backImage', maxCount: 1 },
+        // { name: 'productGallery',maxCount:20 },
+        { name: 'productGallery', maxCount: 20 },
+    ]), productCreate)
 
 productRoutes.get("/parent-category", getParentcategory)
 productRoutes.get("/sub-category/:parentid", subCategoryData)
