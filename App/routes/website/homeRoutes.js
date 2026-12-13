@@ -1,6 +1,6 @@
 const express = require("express")
  const multer=require("multer")
-const { getProductid, getCategory, getBestsellingproduct, getTopRated } = require("../../controllers/web/homeControrller")
+const { getProductid, getCategory, getBestsellingproduct, getTopRated } = require("../../controllers/web/homeController")
 
 const homeRoutes=express.Router()
 

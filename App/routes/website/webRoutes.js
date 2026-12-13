@@ -6,6 +6,7 @@ const { productRoutes } = require("./productRoutes")
 const { orderRoutes } = require("./orderRoutes");
 const { enquiryRoutes } = require("./enquiryRoutes");
 const { webcompanyRoutes } = require("./companyRoutes");
+const { vchooseRoute } = require("./chooseRoutes");
 
 
 
@@ -22,6 +23,7 @@ webRoutes.use("/product",productRoutes)
 webRoutes.use("/order",orderRoutes)
 webRoutes.use("/enquiry",enquiryRoutes)
 webRoutes.use("/company-profile",webcompanyRoutes)
+webRoutes.use("/view",vchooseRoute)
 
 
 

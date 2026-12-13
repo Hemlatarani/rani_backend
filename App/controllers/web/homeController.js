@@ -1,28 +1,29 @@
 const { default: mongoose } = require("mongoose")
 const { categoryModel } = require("../../models/categoryModel")
 const { productModel } = require("../../models/productModel")
-// const cloudinary = require("../../config/cloudinary")
-// const { Readable } = require("stream")
+const { resolve } = require("path")
+const cloudinary = require("../../config/cloudinary")
+const { Readable } = require("stream")
 
-// let UploadCloudinary=(filebuffer)=>{
-//     return new Promise((resolve,reject)=>{
-//         let upload_stream=cloudinary.uploader.upload_stream(
+let UploadCloudinary=(filebuffer)=>{
+    return new Promise((resolve,reject)=>{
+        let upload_stream=cloudinary.uploader.upload_stream(
             
-//             {
-//                 folder:"product",
-//                 resource_type:"image"
-//             },
-//             (error,result)=>{
-//                 if(error){
-//                     return reject(error)
-//                 }
-//                 resolve(result)
-//             }
-//           );
-//                 Readable.from(filebuffer)
-//           .pipe(upload_stream)
-//     })
-// }
+            {
+                folder:"product",
+                resource_type:"image"
+            },
+            (error,result)=>{
+                if(error){
+                    return reject(error)
+                }
+                resolve(result)
+            }
+          );
+                Readable.from(filebuffer)
+          .pipe(upload_stream)
+    })
+}
 // let getProductid= async(req,res)=>{
 
 
@@ -47,33 +48,37 @@ const { productModel } = require("../../models/productModel")
 //     // console.log(resObj)
 //     res.send(resObj)
 // }
+
 let getProductid = async (req, res) => {
-  try {
-    let { catId } = req.params;
+  let { catId } = req.params;
 
-    console.log("Received Category ID:", catId);
+  
+    
+    let UploadResult=await UploadCloudinary(req.file.buffer)
+    
 
-    let productid = await productModel.find({
-      parentCategory: catId,
-      productStatus: true
-    }).populate("parentCategory");
+  
 
-    console.log("Products Found:", productid.length);
+  console.log("Received Category ID:", catId);
 
-    res.status(200).json({
-      status: 1,
-      productid,
-      staticPath: process.env.PRODUCTIMAGEPATH
-    });
+  let allProducts = await productModel.find().select("productName parentCategory productStatus");
 
-  } catch (error) {
-    console.log("ACTUAL BACKEND ERROR:", error);
+  console.log("All Products:", allProducts);
 
-    res.status(500).json({
-      status: 0,
-      message: error.message
-    });
-  }
+  let productid = await productModel.find({
+    parentCategory: catId,
+    productStatus: true
+  }).populate('parentCategory');
+
+  console.log("Filtered Products:", productid);
+
+  let resObj = {
+    status: 1,
+    productid,
+    staticPath: process.env.PRODUCTIMAGEPATH
+  };
+
+  res.send(resObj);
 };
 let getCategory= async(req,res)=>{
 
