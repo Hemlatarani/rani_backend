@@ -54,7 +54,7 @@ let getProductid = async (req, res) => {
 
   
     
-    let UploadResult=await UploadCloudinary(req.file.buffer)
+    // let UploadResult=await UploadCloudinary(req.file.buffer)
     
 
   
