@@ -51,19 +51,14 @@ let UploadCloudinary=(filebuffer)=>{
 
 let getProductid = async (req, res) => {
   let { catId } = req.params;
-
-  
-    
-    // let UploadResult=await UploadCloudinary(req.file.buffer)
-    
-
-  
-
-  console.log("Received Category ID:", catId);
+// let UploadResult=await UploadCloudinary(req.file.buffer)
+     console.log("Received Category ID:", catId);
 
   let allProducts = await productModel.find().select("productName parentCategory productStatus");
 
-  console.log("All Products:", allProducts);
+//   console.log("All Products:", allProducts);
+
+    console.log("CATEGORY DATA FROM DATABASE:", categoryData);
 
   let productid = await productModel.find({
     parentCategory: catId,

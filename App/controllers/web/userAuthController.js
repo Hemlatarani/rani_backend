@@ -82,62 +82,144 @@ let userCreate = async (req, res) => {
     }
     res.send(resObj)
 }
-         
- 
+
+
+// let userlogin = async (req, res) => {
+//     try {
+//         let { userEmail, userPassword } = req.body;
+
+//         // console.log("Login API Hit:", userEmail, userPassword);
+
+//         let checkEmail = await userModel.findOne({ userEmail });
+
+//         // console.log("DB User:", checkEmail);
+
+//         if (checkEmail) {
+//             //db password
+//             let dbuserPassword = checkEmail.userPassword;
+//             // checkpassword
+//             let checkPassword = bcrypt.compareSync(userPassword, dbuserPassword);// true
+
+//             console.log('checkpass=>', checkPassword)
+
+//             //create token
+
+//             if (checkPassword) {
+
+//                 let token = jwt.sign({ id: checkEmail._id }, process.env.TOKENKEY);
+//                 console.log(token);
+
+//                 return res.status(200).json({
+//                     status: 1,
+//                     user: checkEmail,
+//                     token
+//                 });
+//             } else {
+//                 return res.status(200).json({
+//                     status: 0,
+//                     msg: "Invalid password",
+//                 });
+//             }
+//         } else {
+//             return res.status(200).json({
+//                 status: 0,
+//                 msg: "Invalid Email id",
+//             });
+//         }
+//     } 
+
+//     catch (error) {
+//         console.log("Login Error:", error);
+//         return res.status(500).json({
+//             status: 0,
+//             msg: "Server Error",
+//             error: error.message,
+//         });
+//     }
+// };
+
 let userlogin = async (req, res) => {
     try {
-        let { userEmail, userPassword } = req.body;
 
-        // console.log("Login API Hit:", userEmail, userPassword);
+        console.log("LOGIN API HIT");
+        console.log("LOGIN BODY:", req.body);
 
-        let checkEmail = await userModel.findOne({ userEmail });
 
-        // console.log("DB User:", checkEmail);
+        const { userEmail, userPassword } = req.body;
 
-        if (checkEmail) {
-            //db password
-            let dbuserPassword = checkEmail.userPassword;
-            // checkpassword
-            let checkPassword = bcrypt.compareSync(userPassword, dbuserPassword);// true
 
-            // console.log('checkpass=>', checkPassword)
-
-            //create token
-
-            if (checkPassword) {
-
-                let token = jwt.sign({ id: checkEmail._id }, process.env.TOKENKEY);
-                console.log(token);
-                
-                return res.status(200).json({
-                    status: 1,
-                    user: checkEmail,
-                    token
-                });
-            } else {
-                return res.status(200).json({
-                    status: 0,
-                    msg: "Invalid password",
-                });
-            }
-        } else {
-            return res.status(200).json({
+        // Validate input
+        if (!userEmail || !userPassword) {
+            return res.status(400).json({
                 status: 0,
-                msg: "Invalid Email id",
+                msg: "Email and password required"
             });
         }
-    } 
-    
-    catch (error) {
+
+        // Find user in MongoDB
+        const checkEmail = await userModel.findOne({ userEmail });
+
+        if (!checkEmail) {
+            return res.status(401).json({
+                status: 0,
+                msg: "Invalid Email id"
+            });
+        }
+
+        // Check if password hash exists
+        if (!checkEmail.userPassword) {
+            return res.status(400).json({
+                status: 0,
+                msg: "Password not set. Please use Google login or reset password."
+            });
+        }
+
+        // Compare password
+        const checkPassword = bcrypt.compareSync(
+            userPassword,
+            checkEmail.userPassword
+        );
+
+        if (!checkPassword) {
+            return res.status(401).json({
+                status: 0,
+                msg: "Invalid password"
+            });
+        }
+
+        // Check JWT secret
+        if (!process.env.TOKENKEY) {
+            throw new Error("TOKENKEY is missing in Vercel Environment Variables");
+        }
+
+        // Generate token
+        const token = jwt.sign(
+            { id: checkEmail._id },
+            process.env.TOKENKEY,
+            { expiresIn: "7d" }
+        );
+
+        // Remove password before sending user data
+        const userData = checkEmail.toObject();
+        delete userData.userPassword;
+
+        return res.status(200).json({
+            status: 1,
+            msg: "Login successful",
+            user: userData,
+            token
+        });
+
+    } catch (error) {
         console.log("Login Error:", error);
+
         return res.status(500).json({
             status: 0,
             msg: "Server Error",
-            error: error.message,
+            error: error.message
         });
     }
 };
-
 
 
 let googleLogin = async (req, res) => {
