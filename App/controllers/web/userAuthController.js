@@ -141,8 +141,8 @@ let userCreate = async (req, res) => {
 let userlogin = async (req, res) => {
     try {
 
-        console.log("LOGIN API HIT");
-        console.log("LOGIN BODY:", req.body);
+        // console.log("LOGIN API HIT");
+        // console.log("LOGIN BODY:", req.body);
 
 
         const { userEmail, userPassword } = req.body;
@@ -211,7 +211,7 @@ let userlogin = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Login Error:", error);
+        // console.log("Login Error:", error);
 
         return res.status(500).json({
             status: 0,
@@ -223,7 +223,7 @@ let userlogin = async (req, res) => {
 
 
 let googleLogin = async (req, res) => {
-    console.log("google login hit", req.body)
+    // console.log("google login hit", req.body)
     try {
         let { userName, userEmail } = req.body;
         // console.log("useremail",userEmail,userName)
@@ -314,5 +314,108 @@ let changePassword = async (req, res) => {
         });
     }
 }
+// let setPassword = async (req, res) => {
+//     try {
+//         let {userEmail, new_password, cnf_password } = req.body;
 
-module.exports = { sendOtp, userCreate, userlogin, googleLogin, changePassword }
+//         // Login token से user की ID मिलेगी
+//         let userId = req.user._id;
+
+//         if (!userEmail || !new_password || !cnf_password) {
+//             return res.status(400).json({
+//                 status: 0,
+//                 msg: "All fields required"
+//             });
+//         }
+
+//         if (new_password !== cnf_password) {
+//             return res.status(400).json({
+//                 status: 0,
+//                 msg: "Password and confirm password do not match"
+//             });
+//         }
+
+//         let user = await userModel.findOne(userEmail);
+
+//         if (!user) {
+//             return res.status(404).json({
+//                 status: 0,
+//                 msg: "User not found"
+//             });
+//         }
+
+//         // जिनका password पहले से है, वे Change Password इस्तेमाल करें
+//         if (user.userPassword) {
+//             return res.status(400).json({
+//                 status: 0,
+//                 msg: "Password already set. Please use Change Password."
+//             });
+//         }
+
+//         const hash = bcrypt.hashSync(new_password, saltRounds);
+
+//         user.userPassword = hash;
+//         await user.save();
+
+//         return res.status(200).json({
+//             status: 1,
+//             msg: "Password set successfully"
+//         });
+
+//     } catch (error) {
+//         console.log("Set Password Error:", error);
+
+//         return res.status(500).json({
+//             status: 0,
+//             msg: "Server Error",
+//             error: error.message
+//         });
+//     }
+// }; 
+let setPassword = async (req, res) => {
+    try {
+        let { userEmail, new_password, cnf_password } = req.body;
+
+        if (!userEmail || !new_password || !cnf_password) {
+            return res.status(400).send({
+                status: 0,
+                msg: "All fields required"
+            });
+        }
+
+        if (new_password !== cnf_password) {
+            return res.status(400).send({
+                status: 0,
+                msg: "Password does not match"
+            });
+        }
+
+        let user = await userModel.findOne({ userEmail });
+
+        if (!user) {
+            return res.status(404).send({
+                status: 0,
+                msg: "User not found"
+            });
+        }
+
+        const hash = bcrypt.hashSync(new_password, 10);
+
+        user.userPassword = hash;
+        await user.save();
+
+        return res.send({
+            status: 1,
+            msg: "Password set successfully"
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).send({
+            status: 0,
+            msg: error.message
+        });
+    }
+};
+
+module.exports = { sendOtp, userCreate, userlogin, googleLogin, changePassword,setPassword }
