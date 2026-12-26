@@ -3,7 +3,7 @@ let jwt = require('jsonwebtoken');
 
 let checkToken = (req, res, next) => {
   try {
-    let token = req.headers.authorization?.split(" ")[1];
+    let token = req?.headers?.authorization?.split(" ")[1];
 
     if (!token) {
       return res.status(401).json({
